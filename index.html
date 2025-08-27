@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aligarh Coaching Centre | Age Calculator</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#0d1b3d; margin:0; padding:0; color:#fff;}
+    header {
+      background:#001f54; color:#fff; text-align:center; padding:15px;
+      font-size:22px; font-weight:bold; letter-spacing:1px;
+    }
+    header small {display:block; font-size:14px; font-weight:normal; color:#ccc;}
+    .calculator {
+      max-width:520px; margin:30px auto; background:#13294b; padding:25px;
+      border-radius:15px; box-shadow:0 4px 14px rgba(0,0,0,0.4);
+    }
+    h2 {text-align:center; color:#4da6ff;}
+    label {font-weight:bold; display:block; margin-top:10px;}
+    select, input, button {
+      width:100%; padding:10px; margin:8px 0;
+      border-radius:8px; border:1px solid #555; font-size:14px; background:#e6f0ff;
+    }
+    button {
+      background:#004aad; color:#fff; font-weight:bold; cursor:pointer; border:none;
+    }
+    button:hover {background:#003580;}
+    .result {margin-top:15px; font-weight:bold; text-align:center;}
+    .eligible {color:#4dff4d;}
+    .not-eligible {color:#ff4d4d;}
+    .note {font-size:13px; color:#ddd; margin-top:10px; text-align:center;}
+  </style>
+</head>
+<body>
+  <header>
+    ALIGARH COACHING CENTRE  
+    <small>The Most Trusted Coaching Institute in India</small>
+  </header>
+
+  <div class="calculator">
+    <h2>Age Eligibility Checker</h2>
+    <label>Select Exam / Course:</label>
+    <select id="exam">
+      <option value="">-- Select Course --</option>
+      <option value="Class1">Class 1</option>
+      <option value="Class6">Class 6</option>
+      <option value="Class9">Class 9</option>
+      <option value="Class11">Class 11</option>
+      <option value="BA">B.A.</option>
+      <option value="BSc">B.Sc. (Hons)</option>
+      <option value="BCom">B.Com</option>
+      <option value="BBA">B.B.A.</option>
+      <option value="BABSc">B.A. B.Sc.</option>
+      <option value="BScBed">B.Sc. B.Ed.</option>
+      <option value="MBA">M.B.A.</option>
+      <option value="BALLB">B.A. LL.B.</option>
+      <option value="BTech">B.Tech</option>
+      <option value="MTech">M.Tech</option>
+      <option value="MBA-Special">M.B.A. (Agribusiness / FM / TTM / IRM / HRM)</option>
+      <option value="BEd">B.Ed. (All Subjects)</option>
+      <option value="MSc">M.Sc. (All Subjects)</option>
+      <option value="MA">M.A. (All Subjects)</option>
+      <option value="MCom">M.Com</option>
+      <option value="LLM">LL.M.</option>
+      <option value="MCA">M.C.A.</option>
+      <option value="BPED">B.P.Ed.</option>
+      <option value="BLib">B.Lib.I.Sc.</option>
+      <option value="DiplomaEng">Diploma in Engineering</option>
+      <option value="MBBS">M.B.B.S.</option>
+      <option value="BDS">B.D.S.</option>
+      <option value="Nursing">B.Sc. Nursing</option>
+      <option value="Paramedical">Paramedical Courses</option>
+    </select>
+
+    <label>Enter Date of Birth:</label>
+    <input type="date" id="dob">
+
+    <button id="checkBtn">Check Eligibility</button>
+    <div class="result" id="result"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <script>
+    function calculateAge(dob, refDate) {
+      let birthDate = new Date(dob);
+      let age = refDate.getFullYear() - birthDate.getFullYear();
+      let m = refDate.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && refDate.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    function checkEligibility() {
+      let exam = document.getElementById("exam").value;
+      let dob = document.getElementById("dob").value;
+      let resultDiv = document.getElementById("result");
+      let noteDiv = document.getElementById("note");
+
+      if (!exam || !dob) {
+        resultDiv.innerHTML = "⚠️ Please select course and enter DOB.";
+        noteDiv.innerHTML = "";
+        return;
+      }
+
+      let today = new Date();
+      let cutoffYear = today.getFullYear() + 1; 
+      let refDate, age, eligible = false, note = "";
+
+      // Default reference date (1 July)
+      refDate = new Date(cutoffYear, 6, 1);
+
+      if (["Class1","Class6","Class9"].includes(exam)) refDate = new Date(cutoffYear, 2, 31); 
+      if (exam === "Class11") refDate = new Date(cutoffYear, 6, 1); 
+      if (["MBBS","BDS","Nursing","Paramedical"].includes(exam)) refDate = new Date(cutoffYear, 11, 31); 
+
+      age = calculateAge(dob, refDate);
+
+      switch(exam) {
+        case "Class1": eligible = (age>=6 && age<=8); note=`Criteria: Age 6–8 years as on 31 March ${cutoffYear}`; break;
+        case "Class6": eligible = (age>=10 && age<=12); note=`Criteria: Age 10–12 years as on 31 March ${cutoffYear}`; break;
+        case "Class9": eligible = (age>=13 && age<=15); note=`Criteria: Age 13–15 years as on 31 March ${cutoffYear}`; break;
+        case "Class11": eligible = (age<=19); note=`Criteria: Age ≤ 19 years as on 1 July ${cutoffYear}`; break;
+
+        case "BA": case "BSc": case "BCom": case "BBA": case "BABSc": case "BScBed":
+          eligible = (age<=24); note=`Criteria: Not more than 24 years as on 1 July ${cutoffYear}`; break;
+
+        case "MBA": case "BALLB": case "BTech": case "MTech":
+          eligible = true; note=`No age limit.`; break;
+
+        case "MBA-Special": case "BEd": case "MSc": case "MA": case "MCom":
+        case "LLM": case "MCA": case "BPED": case "BLib":
+          eligible = (age<=27); note=`Criteria: Not more than 27 years as on 1 July ${cutoffYear}`; break;
+
+        case "DiplomaEng":
+          eligible = (age<=21); note=`Criteria: Not more than 21 years as on 1 July ${cutoffYear}`; break;
+
+        case "MBBS": case "BDS": case "Nursing":
+          eligible = (age>=17); note=`Criteria: Not less than 17 years as on 31 December ${cutoffYear}`; break;
+
+        case "Paramedical":
+          eligible = (age>=17 && age<=24); 
+          note=`Criteria: Not less than 17 years as on 31 December ${cutoffYear} and not more than 24 years as on 1 July ${cutoffYear}`; 
+          break;
+      }
+
+      let message = `Your Age on ${refDate.toDateString()}: ${age} years<br>`;
+      if (eligible) {
+        message += `<span class='eligible'>✅ Eligible for ${document.getElementById("exam").options[document.getElementById("exam").selectedIndex].text}</span>`;
+      } else {
+        message += `<span class='not-eligible'>❌ Not Eligible for ${document.getElementById("exam").options[document.getElementById("exam").selectedIndex].text}</span>`;
+      }
+      resultDiv.innerHTML = message;
+      noteDiv.innerHTML = note;
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", checkEligibility);
+  </script>
+</body>
+</html>
